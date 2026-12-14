@@ -8,6 +8,7 @@
 ### Fixed
 - Pastes larger than about 100 KB could not be created in Chrome ("Maximum call stack size exceeded").
 - After a failed create or export, the previous paste's link or ciphertext stayed on screen.
+- The README gave 256 KiB as the maximum paste size. That limit applies to the encrypted paste; the web client fits about 190 KiB of text in it.
 - `docs/CRYPTO.md` and `docs/SECURITY.md` called delete tokens HMAC-based and proposed signing them. They are random tokens stored as SHA-256 hashes; `docs/CRYPTO.md` now describes that.
 
 ### Changed
