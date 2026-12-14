@@ -107,6 +107,10 @@ The server receives this JSON (with base64 blobs, which it sees as random bytes)
 
 Without the passwords, the server cannot tell which entry is "real". It can, however, tell **that a decoy exists**: the `p` flag says so, the `d` entries are `null` when no duress password was set, and the create request carries a `has_duress` field that the server stores. See the limitations below.
 
+## Delete Tokens
+
+When a paste is created the server draws 32 random bytes, stores their SHA-256 hash and returns the bytes (base64url) once, in the create response. A delete request is accepted when the SHA-256 of the presented token equals the stored hash, compared in constant time. A copy of the database therefore holds no token that can delete a paste.
+
 ## What the Server Cannot Do
 
 Given only the stored blob, the server cannot:
@@ -145,5 +149,4 @@ What the mode does protect against is a person who sees or demands the password 
 ## Future Improvements
 
 - **Argon2id** instead of PBKDF2: Better GPU/ASIC resistance. Available via `argon2-browser` WASM.
-- **Ed25519Sign for delete tokens:** Current delete tokens are HMAC-based. A signed URL scheme would be more robust.
 - **A deniable container:** always store two slots (the second filled with random bytes when no duress password is set), pad both to the same size, drop the `p` flag and the `has_duress` field, and always derive both keys so both outcomes take the same time. This would make the existence of a decoy invisible to the server.
