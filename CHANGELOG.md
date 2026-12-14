@@ -4,6 +4,7 @@
 
 ### Fixed
 - Pastes larger than about 100 KB could not be created in Chrome ("Maximum call stack size exceeded").
+- After a failed create or export, the previous paste's link or ciphertext stayed on screen.
 
 ### Added
 - Tests for the browser code, run with `node --test web/` and in CI.

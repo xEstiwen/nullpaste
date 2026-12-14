@@ -339,7 +339,14 @@ function hasPwProtection() {
   return pwSection && pwSection.style.display !== 'none' && document.getElementById('password').value.trim().length > 0;
 }
 
+// a previous link or ciphertext must not stay on screen if this attempt fails
+function hideResult() {
+  const r = document.getElementById('result');
+  if (r) r.style.display = 'none';
+}
+
 async function handleCreate() {
+  hideResult();
   const content = document.getElementById('content').value;
   if (!content.trim()) { showError('Content is empty'); return; }
 
@@ -399,6 +406,7 @@ async function handleCreate() {
 }
 
 async function handleEncrypt() {
+  hideResult();
   const content = document.getElementById('content').value;
   if (!content.trim()) { showError('Content is empty'); return; }
 
