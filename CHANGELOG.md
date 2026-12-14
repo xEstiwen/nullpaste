@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 - 2026-12-14
 
 ### Security
 - Go toolchain 1.26.12 (GO-2026-7052 in `net/http`).
