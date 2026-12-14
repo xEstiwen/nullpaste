@@ -206,6 +206,7 @@ Response 204: No Content
 ```bash
 go test ./...            # unit and HTTP tests
 go test -race ./...      # needs cgo
+node --test web/         # browser code, run in Node
 golangci-lint run
 ```
 

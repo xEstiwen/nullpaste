@@ -48,6 +48,16 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: go tool cover -func=coverage.out | tail -n 1
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Test browser code
+        run: node --test web/
+
   lint:
     runs-on: ubuntu-latest
     steps:
