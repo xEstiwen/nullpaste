@@ -188,7 +188,8 @@ Response 200:
 ### Delete Paste
 
 ```
-DELETE /api/paste/:id?token=<delete_token>
+DELETE /api/paste/:id
+Authorization: Bearer <delete_token>
 
 Response 204: No Content
 ```

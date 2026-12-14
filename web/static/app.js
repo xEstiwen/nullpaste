@@ -198,7 +198,10 @@ function showContent(content, expiresAt, isDuress) {
 
 async function deletePaste(id, token) {
   try {
-    const resp = await fetch('/api/paste/' + id + '?token=' + encodeURIComponent(token), { method: 'DELETE' });
+    const resp = await fetch('/api/paste/' + id, {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + token },
+    });
     if (resp.ok) {
       const cv = document.getElementById('content-view');
       if (cv) cv.style.display = 'none';

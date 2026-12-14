@@ -85,10 +85,13 @@ not found
 ### Delete Paste
 
 ```http
-DELETE /api/paste/:id?token=<delete_token>
+DELETE /api/paste/:id
+Authorization: Bearer <delete_token>
 ```
 
 Requires the `delete_token` returned at creation time.
+
+The token can also be passed as `?token=<delete_token>`, as in earlier versions. Prefer the header: query strings are written to reverse proxy access logs.
 
 **Response `204 No Content`:**
 Paste deleted successfully.

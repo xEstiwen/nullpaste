@@ -211,7 +211,11 @@ func (s *Server) handleRead(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDelete(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	token := r.URL.Query().Get("token")
+	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok {
+		// Older clients send ?token=, which ends up in reverse proxy access logs.
+		token = r.URL.Query().Get("token")
+	}
 	if token == "" || !s.store.DeleteTokenValid(id, token) {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
