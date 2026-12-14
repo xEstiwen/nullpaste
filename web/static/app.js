@@ -91,7 +91,7 @@ async function buildContainerPassword(content, decoyContent, password, duressPas
   const ckDecoy = duressPassword ? await generateKey() : null;
 
   const encReal = await encrypt(ckReal, content);
-  const encDecoy = duressPassword && decoyContent ? await encrypt(ckDecoy, decoyContent) : (duressPassword ? await encrypt(ckDecoy, content) : null);
+  const encDecoy = duressPassword ? await encrypt(ckDecoy, decoyContent) : null;
 
   const wkReal = await deriveWrapKey(password, saltReal);
   const wrReal = await wrapKey(wkReal, ckReal);
@@ -352,6 +352,7 @@ async function handleCreate() {
   const useDuress = pw && duressEnabled && password && duressPassword;
 
   if (useDuress && password === duressPassword) { showError('Duress password must differ from real password'); return; }
+  if (useDuress && !decoyContent.trim()) { showError('Enter the decoy content that the duress password should show'); return; }
 
   const btn = document.getElementById('create-btn');
   btn.disabled = true;
@@ -410,6 +411,7 @@ async function handleEncrypt() {
   const useDuress = pw && duressEnabled && password && duressPassword;
 
   if (useDuress && password === duressPassword) { showError('Duress password must differ from real password'); return; }
+  if (useDuress && !decoyContent.trim()) { showError('Enter the decoy content that the duress password should show'); return; }
 
   const btn = document.getElementById('encrypt-btn');
   btn.disabled = true;
