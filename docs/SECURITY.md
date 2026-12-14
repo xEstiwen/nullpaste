@@ -95,6 +95,8 @@ There is no rate limiting on API endpoints. This is a deliberate choice:
 - ID-based rate limiting creates a DoS vector (attacker can exhaust limit on a paste)
 - The primary defense against brute-force is the PBKDF2 KDF
 
+To keep an open instance from filling its disk, set `NULLPASTE_MAX_STORAGE`. It caps the total ciphertext the server keeps, without looking at who sends it; once it is reached, new pastes are refused with `507` until old ones expire or are deleted.
+
 ## Future Security Improvements
 
 - **Argon2id** instead of PBKDF2: better GPU/ASIC resistance

@@ -145,7 +145,11 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 		Burn:      model.ParseBool(req.Burn),
 		HasDuress: model.ParseBool(req.HasDuress),
 	}
-	deleteToken, err := s.store.Create(paste)
+	deleteToken, err := s.store.Create(paste, s.cfg.MaxStorage)
+	if errors.Is(err, store.ErrStorageFull) {
+		http.Error(w, "storage full", http.StatusInsufficientStorage)
+		return
+	}
 	if err != nil {
 		log.Printf("create error: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)

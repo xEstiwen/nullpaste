@@ -91,6 +91,7 @@ Flags: `--addr`, `--db-path`, `--version`. Everything else is set through enviro
 | `NULLPASTE_MAXBYTES` | `262144` | Max paste size in bytes (256 KiB default) |
 | `NULLPASTE_DEFAULT_TTL` | `168h` | TTL used when a request does not send one (7 days) |
 | `NULLPASTE_GC_INTERVAL` | `1h` | Garbage collection interval |
+| `NULLPASTE_MAX_STORAGE` | `0` | Total ciphertext the server keeps, in bytes; `0` means no limit. When it is reached, new pastes get `507` until old ones expire or are deleted. Set it on any instance that is open to the public. |
 
 ## How It Works
 

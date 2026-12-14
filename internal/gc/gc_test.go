@@ -12,12 +12,12 @@ type fakeStore struct {
 	sweeps atomic.Int32
 }
 
-func (f *fakeStore) Create(*model.Paste) (string, error) { return "", nil }
-func (f *fakeStore) Get(string) (*model.Paste, error)    { return nil, nil }
-func (f *fakeStore) Delete(string) error                 { return nil }
-func (f *fakeStore) Burn(string) (bool, error)           { return false, nil }
-func (f *fakeStore) DeleteTokenValid(_, _ string) bool   { return false }
-func (f *fakeStore) Close() error                        { return nil }
+func (f *fakeStore) Create(*model.Paste, int64) (string, error) { return "", nil }
+func (f *fakeStore) Get(string) (*model.Paste, error)           { return nil, nil }
+func (f *fakeStore) Delete(string) error                        { return nil }
+func (f *fakeStore) Burn(string) (bool, error)                  { return false, nil }
+func (f *fakeStore) DeleteTokenValid(_, _ string) bool          { return false }
+func (f *fakeStore) Close() error                               { return nil }
 func (f *fakeStore) Sweep(time.Time) (int, error) {
 	f.sweeps.Add(1)
 	return 0, nil

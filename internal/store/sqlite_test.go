@@ -1,6 +1,8 @@
 package store
 
 import (
+	"errors"
+	"fmt"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
@@ -52,7 +54,7 @@ func TestCreateGetRoundTrip(t *testing.T) {
 	s := newStore(t)
 	exp := time.Now().UTC().Add(time.Hour).Truncate(time.Second)
 	p := newPaste("a", false, exp)
-	if _, err := s.Create(p); err != nil {
+	if _, err := s.Create(p, 0); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.Get("a")
@@ -74,7 +76,7 @@ func TestGetMissingReturnsNil(t *testing.T) {
 
 func TestZeroExpiryStoredAsNever(t *testing.T) {
 	s := newStore(t)
-	if _, err := s.Create(newPaste("n", false, time.Time{})); err != nil {
+	if _, err := s.Create(newPaste("n", false, time.Time{}), 0); err != nil {
 		t.Fatal(err)
 	}
 	n, err := s.Sweep(time.Now().Add(100 * 365 * 24 * time.Hour))
@@ -88,7 +90,7 @@ func TestZeroExpiryStoredAsNever(t *testing.T) {
 
 func TestDeleteTokenValid(t *testing.T) {
 	s := newStore(t)
-	tok, err := s.Create(newPaste("d", false, time.Time{}))
+	tok, err := s.Create(newPaste("d", false, time.Time{}), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +120,7 @@ func TestSweepRemovesOnlyExpired(t *testing.T) {
 		"fresh": now.Add(time.Hour),
 		"never": {},
 	} {
-		if _, err := s.Create(newPaste(id, false, exp)); err != nil {
+		if _, err := s.Create(newPaste(id, false, exp), 0); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -138,7 +140,7 @@ func TestSweepRemovesOnlyExpired(t *testing.T) {
 
 func TestBurnIsAtomicUnderConcurrency(t *testing.T) {
 	s := newStore(t)
-	if _, err := s.Create(newPaste("b", true, time.Time{})); err != nil {
+	if _, err := s.Create(newPaste("b", true, time.Time{}), 0); err != nil {
 		t.Fatal(err)
 	}
 	const workers = 64
@@ -169,7 +171,7 @@ func TestBurnIsAtomicUnderConcurrency(t *testing.T) {
 
 func TestBurnDiscardsCiphertext(t *testing.T) {
 	s := newStore(t)
-	if _, err := s.Create(newPaste("b", true, time.Time{})); err != nil {
+	if _, err := s.Create(newPaste("b", true, time.Time{}), 0); err != nil {
 		t.Fatal(err)
 	}
 	if won, err := s.Burn("b"); err != nil || !won {
@@ -189,7 +191,7 @@ func TestBurnDiscardsCiphertext(t *testing.T) {
 
 func TestBurnIgnoresNonBurnPastes(t *testing.T) {
 	s := newStore(t)
-	if _, err := s.Create(newPaste("p", false, time.Time{})); err != nil {
+	if _, err := s.Create(newPaste("p", false, time.Time{}), 0); err != nil {
 		t.Fatal(err)
 	}
 	if won, err := s.Burn("p"); err != nil || won {
@@ -202,7 +204,7 @@ func TestBurnIgnoresNonBurnPastes(t *testing.T) {
 
 func TestSweepClearsLeftoverBurnedBlobs(t *testing.T) {
 	s := newStore(t)
-	if _, err := s.Create(newPaste("b", true, time.Time{})); err != nil {
+	if _, err := s.Create(newPaste("b", true, time.Time{}), 0); err != nil {
 		t.Fatal(err)
 	}
 	// crash between claim and wipe
@@ -224,7 +226,7 @@ func TestReopenKeepsDataAndMigrationIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Create(newPaste("k", false, time.Time{})); err != nil {
+	if _, err := s.Create(newPaste("k", false, time.Time{}), 0); err != nil {
 		t.Fatal(err)
 	}
 	_ = s.Close()
@@ -235,5 +237,64 @@ func TestReopenKeepsDataAndMigrationIsIdempotent(t *testing.T) {
 	defer func() { _ = s.Close() }()
 	if p, _ := s.Get("k"); p == nil {
 		t.Error("data lost across reopen")
+	}
+}
+
+func sizedPaste(id string, size int, burn bool) *model.Paste {
+	return &model.Paste{ID: id, Blob: make([]byte, size), CreatedAt: time.Now().UTC(), Burn: burn}
+}
+
+func TestCreateRespectsStorageLimit(t *testing.T) {
+	s := newStore(t)
+	for _, id := range []string{"a", "b"} {
+		if _, err := s.Create(sizedPaste(id, 100, false), 250); err != nil {
+			t.Fatalf("Create(%s): %v", id, err)
+		}
+	}
+	if _, err := s.Create(sizedPaste("c", 100, false), 250); !errors.Is(err, ErrStorageFull) {
+		t.Fatalf("third Create: err = %v, want ErrStorageFull", err)
+	}
+	if p, _ := s.Get("c"); p != nil {
+		t.Error("rejected paste was stored")
+	}
+	if _, err := s.Create(sizedPaste("d", 50, false), 250); err != nil {
+		t.Errorf("paste that fits the remaining space: %v", err)
+	}
+	if _, err := s.Create(sizedPaste("e", 1000, false), 0); err != nil {
+		t.Errorf("limit 0 should mean no limit: %v", err)
+	}
+}
+
+func TestBurnedPastesDoNotCountTowardsStorageLimit(t *testing.T) {
+	s := newStore(t)
+	if _, err := s.Create(sizedPaste("b", 100, true), 150); err != nil {
+		t.Fatal(err)
+	}
+	if won, err := s.Burn("b"); !won || err != nil {
+		t.Fatalf("Burn = %v, %v", won, err)
+	}
+	if _, err := s.Create(sizedPaste("n", 100, false), 150); err != nil {
+		t.Errorf("space of a burned paste was not freed: %v", err)
+	}
+}
+
+func TestStorageLimitHoldsUnderConcurrentCreates(t *testing.T) {
+	s := newStore(t)
+	var ok atomic.Int32
+	var wg sync.WaitGroup
+	for i := range 50 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, err := s.Create(sizedPaste(fmt.Sprint(i), 100, false), 1000); err == nil {
+				ok.Add(1)
+			} else if !errors.Is(err, ErrStorageFull) {
+				t.Errorf("Create: %v", err)
+			}
+		}()
+	}
+	wg.Wait()
+	if n := ok.Load(); n != 10 {
+		t.Errorf("%d pastes stored, want 10", n)
 	}
 }
