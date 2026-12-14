@@ -12,12 +12,19 @@ type Config struct {
 	MaxBytes   int64
 	DefaultTTL time.Duration
 	GCInterval time.Duration
+	// total ciphertext the store may hold, 0 = no limit
+	MaxStorage int64
 }
 
 func Load() *Config {
 	maxBytes, _ := strconv.ParseInt(os.Getenv("NULLPASTE_MAXBYTES"), 10, 64)
 	if maxBytes <= 0 {
 		maxBytes = 256 * 1024
+	}
+
+	maxStorage, _ := strconv.ParseInt(os.Getenv("NULLPASTE_MAX_STORAGE"), 10, 64)
+	if maxStorage < 0 {
+		maxStorage = 0
 	}
 
 	ttl := parseEnvDuration("NULLPASTE_DEFAULT_TTL", 7*24*time.Hour)
@@ -29,6 +36,7 @@ func Load() *Config {
 		MaxBytes:   maxBytes,
 		DefaultTTL: ttl,
 		GCInterval: gc,
+		MaxStorage: maxStorage,
 	}
 }
 

@@ -141,4 +141,5 @@ No rate limiting is enforced server-side on API endpoints. This is a deliberate 
 | `401 Unauthorized` | Invalid or missing delete token |
 | `404 Not Found` | Paste does not exist, expired, or burned |
 | `413 Request Entity Too Large` | Blob exceeds `NULLPASTE_MAXBYTES` (default 256 KiB) |
+| `507 Insufficient Storage` | The paste would exceed `NULLPASTE_MAX_STORAGE` |
 | `500 Internal Server Error` | Database or server error |

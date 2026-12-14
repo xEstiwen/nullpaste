@@ -62,7 +62,7 @@ func (s *SQLite) migrate() error {
 	return nil
 }
 
-func (s *SQLite) Create(p *model.Paste) (string, error) {
+func (s *SQLite) Create(p *model.Paste, maxStorage int64) (string, error) {
 	token, err := generateToken(32)
 	if err != nil {
 		return "", err
@@ -75,12 +75,21 @@ func (s *SQLite) Create(p *model.Paste) (string, error) {
 	if !p.ExpiresAt.IsZero() {
 		expiresAt = sql.NullTime{Time: p.ExpiresAt, Valid: true}
 	}
-	_, err = s.db.Exec(
-		`INSERT INTO pastes (id, blob, created_at, expires_at, burn, has_duress, delete_hash) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+	// the limit check and the insert are one statement, so concurrent creates cannot both fit
+	res, err := s.db.Exec(
+		`INSERT INTO pastes (id, blob, created_at, expires_at, burn, has_duress, delete_hash)
+		SELECT ?, ?, ?, ?, ?, ?, ?
+		WHERE ? <= 0 OR (SELECT COALESCE(SUM(length(blob)), 0) FROM pastes) + ? <= ?`,
 		p.ID, p.Blob, p.CreatedAt, expiresAt, p.Burn, p.HasDuress, deleteHash,
+		maxStorage, len(p.Blob), maxStorage,
 	)
 	if err != nil {
 		return "", err
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return "", err
+	} else if n == 0 {
+		return "", ErrStorageFull
 	}
 	return base64.RawURLEncoding.EncodeToString(token), nil
 }

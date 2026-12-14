@@ -196,6 +196,20 @@ func TestCreateRejectsOversizedChunkedBody(t *testing.T) {
 	}
 }
 
+func TestCreateReturns507WhenStorageIsFull(t *testing.T) {
+	srv := newTestServer(t, func(c *config.Config) { c.MaxStorage = 2000 })
+	blob := bytes.Repeat([]byte{1}, 1000)
+	create(t, srv, blob, nil)
+	create(t, srv, blob, nil)
+	rec := do(srv, http.MethodPost, "/api/paste", createBody(blob, nil))
+	if rec.Code != http.StatusInsufficientStorage {
+		t.Fatalf("status = %d, want 507, body = %s", rec.Code, rec.Body)
+	}
+	if got := strings.TrimSpace(rec.Body.String()); got != "storage full" {
+		t.Errorf("body = %q, want %q", got, "storage full")
+	}
+}
+
 func TestDefaultTTLApplied(t *testing.T) {
 	srv := newTestServer(t, func(c *config.Config) { c.DefaultTTL = time.Hour })
 	c := create(t, srv, []byte("x"), nil)
