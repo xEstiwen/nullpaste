@@ -103,3 +103,36 @@ test('delete sends the token in a header, not in the URL', async () => {
   assert.equal(sent.init.method, 'DELETE');
   assert.equal(sent.init.headers.Authorization, 'Bearer secret+tok/en');
 });
+
+test('the duress password never opens the real text', async () => {
+  const app = loadApp();
+  const container = await app.buildContainerPassword('real secret', '', 'real-pw', 'duress-pw');
+  const opened = await app.decryptContainerPassword(container, 'duress-pw');
+  assert.equal(opened.isDuress, true);
+  assert.notEqual(opened.content, 'real secret');
+});
+
+for (const handler of ['handleCreate', 'handleEncrypt']) {
+  test(`${handler} refuses a duress password without decoy text`, async () => {
+    const page = fakeIndexPage();
+    let sent = false;
+    const app = loadApp({
+      document: page.document,
+      window: { scrollTo() {} },
+      fetch: async () => { sent = true; return { ok: true, json: async () => ({ id: 'x' }) }; },
+    });
+    page.el('pw-section').style.display = 'block';
+    page.el('content').value = 'real secret';
+    page.el('password').value = 'real-pw';
+    page.el('enable-duress').checked = true;
+    page.el('duress-password').value = 'duress-pw';
+    page.el('duress-content').value = '  ';
+    page.el('ttl').value = '7d';
+
+    await app[handler]();
+    assert.equal(page.el('error').style.display, 'block');
+    assert.match(page.el('error').textContent, /decoy/i);
+    assert.equal(sent, false);
+    assert.equal(page.el('result').style.display, 'none');
+  });
+}
