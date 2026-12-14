@@ -13,6 +13,8 @@
 - `docs/CRYPTO.md` and `docs/SECURITY.md` called delete tokens HMAC-based and proposed signing them. They are random tokens stored as SHA-256 hashes; `docs/CRYPTO.md` now describes that.
 
 ### Changed
+- A burned paste's row is deleted 24 hours after it is read; until then a second read still gets `410 Gone`. Before, it stayed until the paste expired, or forever for `ttl=never`. Rows burned by earlier versions get the same 24 hours from the first sweep.
+- SQLite's `secure_delete` is on, so deleted pastes and wiped ciphertext are overwritten in the database file.
 - The web client sends the delete token in an `Authorization: Bearer` header instead of the query string, which reverse proxies write to their access logs. The server still accepts `?token=`.
 
 ### Added

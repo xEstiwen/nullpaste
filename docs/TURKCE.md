@@ -78,5 +78,5 @@ Eski sürümlerdeki `?token=<delete_token>` de hâlâ kabul edilir, ama reverse 
 
 - **Offline brute-force:** Blob'u ele geçiren saldırgan offline brute-force yapabilir. PBKDF2 600k iterasyon bunu yavaşlatır. Güçlü şifre kullanın.
 - **Duress şifresi:** Kaynak kodu okuyan saldırgan iki ciphertext olduğunu görür, ama hangisinin "gerçek" olduğunu şifreler olmadan kanıtlayamaz.
-- **Burn after read:** İlk GET'te içerik teslim edilir, ardından paste "yakıldı" olarak işaretlenir. İkinci GET'te 410 Gone döner.
+- **Burn after read:** İlk GET'te içerik teslim edilir, ardından paste "yakıldı" olarak işaretlenir. Sonraki 24 saat içinde ikinci GET 410 Gone döner; sonra satır silinir ve 404 döner.
 - **IP log yok:** `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP` header'ları tüm isteklerde silinir.

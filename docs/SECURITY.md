@@ -25,6 +25,8 @@ Nullpaste does **not** protect against:
 | Duress flag | Boolean | Medium — reveals duress existence |
 | Delete hash | SHA-256 hash of token | Low — cannot reverse to original token |
 
+Expired and deleted pastes are removed from the database. A burned paste loses its ciphertext on the first read, and its row is deleted 24 hours later. SQLite's `secure_delete` is on, so removed rows and wiped ciphertext are overwritten with zeros in the database file. Copies can remain in the write-ahead log until its next checkpoint, and in any backups or filesystem snapshots of the database.
+
 ### Attack: Network interception
 
 | Data | Attacker sees | Risk |

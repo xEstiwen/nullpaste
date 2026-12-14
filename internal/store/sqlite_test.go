@@ -48,6 +48,13 @@ func TestPragmasApplied(t *testing.T) {
 	if timeout != 5000 {
 		t.Errorf("busy_timeout = %d, want 5000", timeout)
 	}
+	var secureDelete int
+	if err := s.db.QueryRow(`PRAGMA secure_delete`).Scan(&secureDelete); err != nil {
+		t.Fatal(err)
+	}
+	if secureDelete != 1 {
+		t.Errorf("secure_delete = %d, want 1", secureDelete)
+	}
 }
 
 func TestCreateGetRoundTrip(t *testing.T) {
@@ -296,6 +303,57 @@ func TestStorageLimitHoldsUnderConcurrentCreates(t *testing.T) {
 	wg.Wait()
 	if n := ok.Load(); n != 10 {
 		t.Errorf("%d pastes stored, want 10", n)
+	}
+}
+
+func TestBurnedPastesAreSweptAfterRetention(t *testing.T) {
+	for name, expires := range map[string]time.Time{
+		"never":     {},
+		"in a week": time.Now().Add(7 * 24 * time.Hour),
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newStore(t)
+			if _, err := s.Create(newPaste("b", true, expires), 0); err != nil {
+				t.Fatal(err)
+			}
+			if won, err := s.Burn("b"); err != nil || !won {
+				t.Fatalf("Burn = %v, %v", won, err)
+			}
+			// readers who come back soon still learn that the paste was burned
+			if _, err := s.Sweep(time.Now().Add(time.Hour)); err != nil {
+				t.Fatal(err)
+			}
+			if p, _ := s.Get("b"); p == nil || !p.Burned {
+				t.Fatalf("burned paste gone after an hour: %+v", p)
+			}
+			if _, err := s.Sweep(time.Now().Add(burnedRetention + time.Minute)); err != nil {
+				t.Fatal(err)
+			}
+			if p, _ := s.Get("b"); p != nil {
+				t.Errorf("burned paste still stored after %v: %+v", burnedRetention, p)
+			}
+		})
+	}
+}
+
+func TestSweepExpiresBurnedRowsWithoutRetention(t *testing.T) {
+	s := newStore(t)
+	if _, err := s.Create(newPaste("b", true, time.Time{}), 0); err != nil {
+		t.Fatal(err)
+	}
+	// burned by an older version, which never set an expiry
+	if _, err := s.db.Exec(`UPDATE pastes SET burned = 1, blob = x'' WHERE id = 'b'`); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	if _, err := s.Sweep(now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Sweep(now.Add(burnedRetention + time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if p, _ := s.Get("b"); p != nil {
+		t.Errorf("old burned paste never swept: %+v", p)
 	}
 }
 
