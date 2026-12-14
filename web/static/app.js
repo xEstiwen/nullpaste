@@ -13,8 +13,13 @@ const API = {
 };
 
 function buf2base64url(buffer) {
-  return btoa(String.fromCharCode(...new Uint8Array(buffer)))
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  const bytes = new Uint8Array(buffer);
+  let bin = '';
+  // one spread of a whole paste passes too many arguments: Chrome throws above ~100 KB
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 
 function base64url2buf(str) {

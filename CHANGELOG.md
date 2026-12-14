@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Pastes larger than about 100 KB could not be created in Chrome ("Maximum call stack size exceeded").
+
+### Added
+- Tests for the browser code, run with `node --test web/` and in CI.
+
 ## 0.2.1 - 2026-12-14
 
 ### Security
