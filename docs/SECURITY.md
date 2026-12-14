@@ -98,7 +98,6 @@ There is no rate limiting on API endpoints. This is a deliberate choice:
 ## Future Security Improvements
 
 - **Argon2id** instead of PBKDF2: better GPU/ASIC resistance
-- **Ed25519 signatures** for delete tokens: more robust than HMAC
 - **VeraCrypt-style hidden volumes**: same-size ciphertexts for real and decoy
 - **Database encryption** at rest (e.g., SQLCipher)
 - **Audit logging** (opt-in): log access counts without IP/UA

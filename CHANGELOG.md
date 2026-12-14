@@ -5,6 +5,7 @@
 ### Fixed
 - Pastes larger than about 100 KB could not be created in Chrome ("Maximum call stack size exceeded").
 - After a failed create or export, the previous paste's link or ciphertext stayed on screen.
+- `docs/CRYPTO.md` and `docs/SECURITY.md` called delete tokens HMAC-based and proposed signing them. They are random tokens stored as SHA-256 hashes; `docs/CRYPTO.md` now describes that.
 
 ### Added
 - Tests for the browser code, run with `node --test web/` and in CI.

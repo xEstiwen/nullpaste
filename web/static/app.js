@@ -31,17 +31,6 @@ function base64url2buf(str) {
   return buf;
 }
 
-function buf2b64(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
-}
-
-function b642buf(str) {
-  const bin = atob(str);
-  const u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return u;
-}
-
 async function generateKey() {
   return crypto.subtle.generateKey(
     { name: ALGORITHM, length: KEY_LENGTH }, true, ['encrypt', 'decrypt']
