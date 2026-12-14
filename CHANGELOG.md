@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-14
 
 ### Security
 - When a duress password was set and the decoy content left empty, the client encrypted the real content a second time as the decoy, so the duress password showed the real paste. The decoy slot now only ever holds the decoy content, and creating or exporting a paste with a duress password but no decoy content is refused. Pastes created this way by earlier versions still open the real content with the duress password: delete and recreate them.
