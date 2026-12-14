@@ -89,3 +89,17 @@ test('a failed export does not leave the previous ciphertext on screen', async (
   await app.handleEncrypt();
   assert.equal(page.el('result').style.display, 'none');
 });
+
+test('delete sends the token in a header, not in the URL', async () => {
+  const page = fakeIndexPage();
+  let sent;
+  const app = loadApp({
+    document: page.document,
+    fetch: async (url, init) => { sent = { url, init }; return { ok: true }; },
+  });
+
+  await app.deletePaste('abc', 'secret+tok/en');
+  assert.equal(sent.url, '/api/paste/abc');
+  assert.equal(sent.init.method, 'DELETE');
+  assert.equal(sent.init.headers.Authorization, 'Bearer secret+tok/en');
+});

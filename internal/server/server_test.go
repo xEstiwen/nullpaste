@@ -103,6 +103,31 @@ func TestCreateReadDeleteFlow(t *testing.T) {
 	}
 }
 
+func TestDeleteTakesTokenFromAuthorizationHeader(t *testing.T) {
+	srv := newTestServer(t, nil)
+	created := create(t, srv, []byte("secret-ciphertext"), nil)
+
+	deleteWith := func(auth string) int {
+		req := httptest.NewRequest(http.MethodDelete, "/api/paste/"+created.ID, nil)
+		req.Header.Set("Authorization", auth)
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	if code := deleteWith("Bearer wrong"); code != http.StatusUnauthorized {
+		t.Errorf("delete with bad token = %d, want 401", code)
+	}
+	if code := deleteWith(created.DeleteToken); code != http.StatusUnauthorized {
+		t.Errorf("delete without Bearer scheme = %d, want 401", code)
+	}
+	if code := deleteWith("Bearer " + created.DeleteToken); code != http.StatusNoContent {
+		t.Errorf("delete with token = %d, want 204", code)
+	}
+	if rec := do(srv, http.MethodGet, "/api/paste/"+created.ID, nil); rec.Code != http.StatusNotFound {
+		t.Errorf("read after delete = %d, want 404", rec.Code)
+	}
+}
+
 func TestReadMissingIs404(t *testing.T) {
 	srv := newTestServer(t, nil)
 	if rec := do(srv, http.MethodGet, "/api/paste/doesnotexist", nil); rec.Code != http.StatusNotFound {

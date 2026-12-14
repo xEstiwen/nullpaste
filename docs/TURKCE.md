@@ -68,8 +68,11 @@ GET /api/paste/:id
 ### Paste sil
 
 ```http
-DELETE /api/paste/:id?token=<delete_token>
+DELETE /api/paste/:id
+Authorization: Bearer <delete_token>
 ```
+
+Eski sürümlerdeki `?token=<delete_token>` de hâlâ kabul edilir, ama reverse proxy erişim kayıtlarına düştüğü için başlık tercih edilmeli.
 
 ## Güvenlik Notları
 

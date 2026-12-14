@@ -7,6 +7,9 @@
 - After a failed create or export, the previous paste's link or ciphertext stayed on screen.
 - `docs/CRYPTO.md` and `docs/SECURITY.md` called delete tokens HMAC-based and proposed signing them. They are random tokens stored as SHA-256 hashes; `docs/CRYPTO.md` now describes that.
 
+### Changed
+- The web client sends the delete token in an `Authorization: Bearer` header instead of the query string, which reverse proxies write to their access logs. The server still accepts `?token=`.
+
 ### Added
 - `NULLPASTE_MAX_STORAGE` caps the total ciphertext the server keeps; once it is reached, creating a paste returns `507 Insufficient Storage`. Off by default.
 - Tests for the browser code, run with `node --test web/` and in CI.
