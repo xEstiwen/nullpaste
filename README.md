@@ -26,7 +26,7 @@ Content is encrypted in your browser using AES-GCM before it ever touches the se
 | Paste ID (128-bit random) | Yes | Public by design, needed for link |
 | Creation & expiry timestamps | Yes | Metadata for TTL auto-delete |
 | Burn-after-read flag | Yes | Boolean, paste is marked burned after first read |
-| Burned status | Yes | Returns 410 Gone on subsequent reads; the ciphertext itself is wiped |
+| Burned status | Yes | Returns 410 Gone on subsequent reads; the ciphertext is wiped at once and the row is deleted 24 hours later |
 | Delete token (SHA-256 hash) | Yes | Hash of raw token bytes, not reversible |
 | **IP address** | **No** | Stripped at handler level |
 | **User-Agent** | **No** | Not logged or stored |
@@ -198,7 +198,7 @@ Response 204: No Content
 
 - **Offline brute-force:** Because decryption is client-side, anyone who obtains the encrypted blob can attempt offline brute-force. Defense: choose a strong password. 600,000 PBKDF2 iterations slow down attacks significantly.
 - **Duress password strength:** Your duress password should be as strong as your real password. An attacker who reads the open-source client code can identify the two ciphertexts, but cannot prove which is real without the passwords.
-- **Burn-after-read:** The paste is returned on the first GET, then marked as `burned`. A second GET returns 410 Gone. A failed decryption attempt (wrong key) still burns the paste — this is a deliberate trade-off for server-side simplicity.
+- **Burn-after-read:** The paste is returned on the first GET, then marked as `burned` and its ciphertext wiped. For the next 24 hours a second GET returns 410 Gone; after that the row is deleted and it returns 404. A failed decryption attempt (wrong key) still burns the paste — this is a deliberate trade-off for server-side simplicity.
 - **Request limits:** the body is capped at the base64 size of `NULLPASTE_MAXBYTES` plus a small envelope, including chunked uploads. The server has read/write/idle timeouts and shuts down gracefully on SIGINT/SIGTERM.
 - **Browser hardening:** the CSP forbids inline and third-party scripts, and responses carry `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and (for the API) `Cache-Control: no-store`.
 - **No IP logging:** `X-Forwarded-For`, `X-Real-IP`, and `CF-Connecting-IP` headers are stripped from all requests.
