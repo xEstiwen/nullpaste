@@ -6,6 +6,7 @@
 - When a duress password was set and the decoy content left empty, the client encrypted the real content a second time as the decoy, so the duress password showed the real paste. The decoy slot now only ever holds the decoy content, and creating or exporting a paste with a duress password but no decoy content is refused. Pastes created this way by earlier versions still open the real content with the duress password: delete and recreate them.
 
 ### Fixed
+- On a server whose time zone is ahead of UTC, garbage collection deleted pastes up to that many hours before they expired: it compared the stored UTC expiry with local time as text. A one-hour paste on a UTC+3 server was gone at the next sweep.
 - Pastes larger than about 100 KB could not be created in Chrome ("Maximum call stack size exceeded").
 - After a failed create or export, the previous paste's link or ciphertext stayed on screen.
 - The README gave 256 KiB as the maximum paste size. That limit applies to the encrypted paste; the web client fits about 190 KiB of text in it.

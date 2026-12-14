@@ -298,3 +298,20 @@ func TestStorageLimitHoldsUnderConcurrentCreates(t *testing.T) {
 		t.Errorf("%d pastes stored, want 10", n)
 	}
 }
+
+func TestSweepDoesNotDependOnTheTimeZone(t *testing.T) {
+	s := newStore(t)
+	now := time.Now().UTC()
+	if _, err := s.Create(newPaste("p", false, now.Add(time.Hour)), 0); err != nil {
+		t.Fatal(err)
+	}
+	ahead := time.FixedZone("UTC+3", 3*60*60)
+	behind := time.FixedZone("UTC-5", -5*60*60)
+
+	if n, err := s.Sweep(now.In(ahead)); err != nil || n != 0 {
+		t.Fatalf("Sweep at the same instant in UTC+3 = %d, %v; want 0, nil", n, err)
+	}
+	if n, err := s.Sweep(now.Add(2 * time.Hour).In(behind)); err != nil || n != 1 {
+		t.Fatalf("Sweep two hours later in UTC-5 = %d, %v; want 1, nil", n, err)
+	}
+}

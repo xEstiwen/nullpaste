@@ -72,8 +72,9 @@ func (s *SQLite) Create(p *model.Paste, maxStorage int64) (string, error) {
 
 	// zero time has to go in as NULL, otherwise Sweep deletes it
 	var expiresAt sql.NullTime
+	// times are stored as text and compared as text, so they must all be in UTC
 	if !p.ExpiresAt.IsZero() {
-		expiresAt = sql.NullTime{Time: p.ExpiresAt, Valid: true}
+		expiresAt = sql.NullTime{Time: p.ExpiresAt.UTC(), Valid: true}
 	}
 	// the limit check and the insert are one statement, so concurrent creates cannot both fit
 	res, err := s.db.Exec(
@@ -135,7 +136,7 @@ func (s *SQLite) Delete(id string) error {
 }
 
 func (s *SQLite) Sweep(before time.Time) (int, error) {
-	res, err := s.db.Exec(`DELETE FROM pastes WHERE expires_at IS NOT NULL AND expires_at <= ?`, before)
+	res, err := s.db.Exec(`DELETE FROM pastes WHERE expires_at IS NOT NULL AND expires_at <= ?`, before.UTC())
 	if err != nil {
 		return 0, err
 	}
