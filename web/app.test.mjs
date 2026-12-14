@@ -136,3 +136,20 @@ for (const handler of ['handleCreate', 'handleEncrypt']) {
     assert.equal(page.el('result').style.display, 'none');
   });
 }
+
+// README: the default NULLPASTE_MAXBYTES (256 KiB) fits about 190 KiB of text,
+// shared between the real and the decoy text when a duress password is set.
+test('the default size limit fits 190 KiB of text, as the README says', async () => {
+  const app = loadApp();
+  const maxBytes = 256 * 1024;
+  const text = (n) => 'a'.repeat(n * 1024);
+
+  const linkOnly = await app.buildContainerLinkOnly(text(190));
+  assert.ok(linkOnly.container.length <= maxBytes, `link-only: ${linkOnly.container.length} bytes`);
+
+  const duress = await app.buildContainerPassword(text(95), text(95), 'real-pw', 'duress-pw');
+  assert.ok(duress.length <= maxBytes, `duress: ${duress.length} bytes`);
+
+  const tooBig = await app.buildContainerLinkOnly(text(193));
+  assert.ok(tooBig.container.length > maxBytes, 'the README should not promise more than 192 KiB');
+});

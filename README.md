@@ -88,7 +88,7 @@ Flags: `--addr`, `--db-path`, `--version`. Everything else is set through enviro
 |---|---|---|
 | `NULLPASTE_ADDR` | `:8080` | Listen address |
 | `NULLPASTE_DB_PATH` | `nullpaste.db` | SQLite database path |
-| `NULLPASTE_MAXBYTES` | `262144` | Max paste size in bytes (256 KiB default) |
+| `NULLPASTE_MAXBYTES` | `262144` | Max size of the encrypted paste, in bytes. Encryption and encoding make a paste about a third larger than its text, so the default of 256 KiB fits about 190 KiB of text. With a duress password, the real and the decoy text share that. |
 | `NULLPASTE_DEFAULT_TTL` | `168h` | TTL used when a request does not send one (7 days) |
 | `NULLPASTE_GC_INTERVAL` | `1h` | Garbage collection interval |
 | `NULLPASTE_MAX_STORAGE` | `0` | Total ciphertext the server keeps, in bytes; `0` means no limit. When it is reached, new pastes get `507` until old ones expire or are deleted. Set it on any instance that is open to the public. |
