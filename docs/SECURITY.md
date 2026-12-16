@@ -80,6 +80,10 @@ Cannot provide: content, keys, passwords, IP addresses.
 Attacker with DB dump can try passwords against PBKDF2-wrapped keys.
 600k iterations ≈ 2-3 attempts/sec per core on CPU. A weak password (e.g., 4 lowercase letters) can be cracked in hours. A strong password (12+ random chars) is infeasible.
 
+### 6. Access to the reader's browser
+A link-only key stays in the URL fragment, so it ends up in the address bar, the browser history and any synced history. Anyone who can read that history can open the paste again until it expires.
+Burn-after-reading pastes are safe once read: the server drops the ciphertext on the first read. For sensitive text, use burn after reading, a password, or a private window.
+
 ## Security Headers
 
 The server sets:
