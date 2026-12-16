@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `docs/SECURITY.md` says that a link-only key stays in the browser history, so anyone who can read it can open a paste until it expires, and what to use instead for sensitive text.
+
 ## 0.3.0 - 2026-12-14
 
 ### Security
