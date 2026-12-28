@@ -71,13 +71,20 @@ GET /api/paste/:id
 |---|---|---|
 | `blob` | string | Base64-encoded encrypted container |
 | `expires_at` | string | ISO 8601 expiry timestamp. Empty if TTL is `never`. |
-| `burn` | bool | Whether this paste will be deleted on next read |
+| `burn` | bool | Whether the paste is burn-after-reading. If `true`, this read burned it and the response carries `X-Burned: 1`. |
 
 **Response `404 Not Found`:**
-Paste does not exist, has expired, or was burned.
+Paste does not exist or has expired.
 
-```json
+```text
 not found
+```
+
+**Response `410 Gone`:**
+The paste was burn-after-reading and has already been read. Its row is deleted 24 hours after that read; from then on reads get `404`.
+
+```text
+this paste was burned
 ```
 
 ---
@@ -142,7 +149,8 @@ No rate limiting is enforced server-side on API endpoints. This is a deliberate 
 |---|---|
 | `400 Bad Request` | Invalid JSON body, missing fields, invalid TTL |
 | `401 Unauthorized` | Invalid or missing delete token |
-| `404 Not Found` | Paste does not exist, expired, or burned |
+| `404 Not Found` | Paste does not exist or expired |
+| `410 Gone` | Burn-after-reading paste that was already read |
 | `413 Request Entity Too Large` | Decoded blob exceeds `NULLPASTE_MAXBYTES` (default 256 KiB, about 190 KiB of text with the web client) |
 | `507 Insufficient Storage` | The paste would exceed `NULLPASTE_MAX_STORAGE` |
 | `500 Internal Server Error` | Database or server error |

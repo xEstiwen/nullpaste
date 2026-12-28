@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-28
+
+### Fixed
+- `docs/API.md` said a burned paste returns `404`. It returns `410 Gone` until its row is deleted 24 hours after the read, and `404` after that.
 
 ### Added
 - `docs/SECURITY.md` says that a link-only key stays in the browser history, so anyone who can read it can open a paste until it expires, and what to use instead for sensitive text.
