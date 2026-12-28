@@ -20,9 +20,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest (macOS 26) jobs have been cancelled unstarted since
-        # mid-December: GitHub has too few of those runners.
-        os: [ubuntu-latest, windows-latest, macos-15]
+        # The arm64 macOS jobs (macos-latest, macos-15) have been cancelled
+        # unstarted since mid-December: GitHub has too few of those runners.
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
 
