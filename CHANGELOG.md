@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-28
 
 ### Fixed
 - `docs/API.md` said a burned paste returns `404`. It returns `410 Gone` until its row is deleted 24 hours after the read, and `404` after that.
